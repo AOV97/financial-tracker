@@ -1,0 +1,10 @@
+data/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+*.db
+credentials.json
+.env
+venv/
+financial/

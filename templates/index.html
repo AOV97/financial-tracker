@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Financial Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{{ month_label }}</h1>
+</div>
+
+<section class="summary-section">
+  <div class="summary-cards">
+    <div class="card card-total">
+      <div class="card-label">Total Spent</div>
+      <div class="card-value">${{ "%.2f"|format(total) }}</div>
+    </div>
+    {% for cat in CATEGORIES %}
+      {% if summary.get(cat) %}
+        <div class="card">
+          <div class="card-label">{{ cat }}</div>
+          <div class="card-value">${{ "%.2f"|format(summary[cat]) }}</div>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+<section class="recent-section">
+  <div class="section-header">
+    <h2>Recent Transactions</h2>
+  </div>
+
+  {% if recent %}
+    <table class="tx-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Establishment</th>
+          <th>Category</th>
+          <th class="col-amount">Amount</th>
+          <th>Notes</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tx in recent %}
+          <tr>
+            <td class="col-date">{{ tx['date'] }}</td>
+            <td>{{ tx['name'] }}</td>
+            <td><span class="badge">{{ tx['category'] }}</span></td>
+            <td class="col-amount">${{ "%.2f"|format(tx['amount']) }}</td>
+            <td class="col-notes">{{ tx['notes'] or '' }}</td>
+            <td class="col-actions">
+              <a href="{{ url_for('main.edit', tx_id=tx['id']) }}" class="btn-link">Edit</a>
+              <form method="POST" action="{{ url_for('main.delete', tx_id=tx['id']) }}" style="display:inline" onsubmit="return confirm('Delete this transaction?')">
+                <button type="submit" class="btn-link btn-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="table-footer">
+      <a href="{{ url_for('main.history') }}">View full history</a>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p>No transactions yet. <a href="{{ url_for('main.add') }}">Add your first one.</a></p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
