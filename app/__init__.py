@@ -4,7 +4,7 @@ from .db import init_db
 
 CATEGORIES = [
     "Groceries", "Gas", "Restaurants", "Entertainment",
-    "Bills", "Shopping", "Health", "Misc"
+    "Bills", "Shopping", "Health", "Loans", "Misc"
 ]
 
 

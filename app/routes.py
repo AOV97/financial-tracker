@@ -53,8 +53,8 @@ def add():
             errors.append('Please select a valid category.')
         try:
             amount = float(amount_str)
-            if amount <= 0:
-                errors.append('Amount must be greater than zero.')
+            if amount == 0:
+                errors.append('Amount cannot be zero. Use a negative amount for a refund.')
         except ValueError:
             errors.append('Amount must be a valid number.')
 
@@ -112,8 +112,8 @@ def edit(tx_id):
             errors.append('Please select a valid category.')
         try:
             amount = float(amount_str)
-            if amount <= 0:
-                errors.append('Amount must be greater than zero.')
+            if amount == 0:
+                errors.append('Amount cannot be zero. Use a negative amount for a refund.')
         except ValueError:
             errors.append('Amount must be a valid number.')
 

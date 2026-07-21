@@ -29,8 +29,8 @@
     </div>
 
     <div class="form-group">
-      <label for="amount">Amount ($)</label>
-      <input type="number" id="amount" name="amount" value="{{ form.get('amount', '') }}" step="0.01" min="0.01" placeholder="0.00" required>
+      <label for="amount">Amount ($) <span class="optional">(negative for a refund)</span></label>
+      <input type="number" id="amount" name="amount" value="{{ form.get('amount', '') }}" step="0.01" placeholder="0.00" required>
     </div>
 
     <div class="form-group">

@@ -10,13 +10,13 @@
   <div class="summary-cards">
     <div class="card card-total">
       <div class="card-label">Total Spent</div>
-      <div class="card-value">${{ "%.2f"|format(total) }}</div>
+      <div class="card-value{% if total < 0 %} amount-refund{% endif %}">{% if total < 0 %}-${{ "%.2f"|format(-total) }}{% else %}${{ "%.2f"|format(total) }}{% endif %}</div>
     </div>
     {% for cat in CATEGORIES %}
       {% if summary.get(cat) %}
         <div class="card">
           <div class="card-label">{{ cat }}</div>
-          <div class="card-value">${{ "%.2f"|format(summary[cat]) }}</div>
+          <div class="card-value{% if summary[cat] < 0 %} amount-refund{% endif %}">{% if summary[cat] < 0 %}-${{ "%.2f"|format(-summary[cat]) }}{% else %}${{ "%.2f"|format(summary[cat]) }}{% endif %}</div>
         </div>
       {% endif %}
     {% endfor %}
@@ -46,7 +46,7 @@
             <td class="col-date">{{ tx['date'] }}</td>
             <td>{{ tx['name'] }}</td>
             <td><span class="badge">{{ tx['category'] }}</span></td>
-            <td class="col-amount">${{ "%.2f"|format(tx['amount']) }}</td>
+            <td class="col-amount{% if tx['amount'] < 0 %} amount-refund{% endif %}">{% if tx['amount'] < 0 %}-${{ "%.2f"|format(-tx['amount']) }}{% else %}${{ "%.2f"|format(tx['amount']) }}{% endif %}</td>
             <td class="col-notes">{{ tx['notes'] or '' }}</td>
             <td class="col-actions">
               <a href="{{ url_for('main.edit', tx_id=tx['id']) }}" class="btn-link">Edit</a>

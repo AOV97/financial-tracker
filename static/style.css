@@ -226,6 +226,7 @@ header {
 
 .col-date    { white-space: nowrap; color: var(--muted); font-size: 0.85rem; }
 .col-amount  { text-align: right; font-weight: 600; white-space: nowrap; }
+.amount-refund { color: #15803d; }
 .col-notes   { color: var(--muted); font-size: 0.85rem; max-width: 200px; }
 .col-actions { white-space: nowrap; text-align: right; display: flex; gap: 0.75rem; justify-content: flex-end; align-items: center; }
 
