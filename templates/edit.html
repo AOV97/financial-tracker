@@ -8,6 +8,7 @@
 
 <div class="form-card">
   <form method="POST" action="{{ url_for('main.edit', tx_id=tx_id) }}">
+    <input type="hidden" name="next" value="{{ next_url }}">
     <div class="form-group">
       <label for="date">Date</label>
       <input type="date" id="date" name="date" value="{{ form.get('date', '') }}" required>
@@ -39,7 +40,7 @@
     </div>
 
     <div class="form-actions">
-      <a href="{{ url_for('main.history') }}" class="btn-secondary">Cancel</a>
+      <a href="{{ next_url }}" class="btn-secondary">Cancel</a>
       <button type="submit" class="btn-primary">Save Changes</button>
     </div>
   </form>

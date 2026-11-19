@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import money, summary_cards, tx_table %}
 {% block title %}History — Financial Tracker{% endblock %}
 
 {% block content %}
@@ -33,40 +34,27 @@
   {% endif %}
 </form>
 
+{% if summary %}
+<section class="summary-section">
+  <h2 class="summary-heading">{% if selected_month %}{{ month_labels.get(selected_month, selected_month) }}{% else %}All time{% endif %}</h2>
+  {{ summary_cards(summary, summary_total, selected_category, 'main.history',
+                   {'month': selected_month} if selected_month else {},
+                   total_label='Total Spent') }}
+</section>
+{% endif %}
+
+<section id="items">
 {% if transactions %}
-  <table class="tx-table">
-    <thead>
-      <tr>
-        <th>Date</th>
-        <th>Establishment</th>
-        <th>Category</th>
-        <th class="col-amount">Amount</th>
-        <th>Notes</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for tx in transactions %}
-        <tr>
-          <td class="col-date">{{ tx['date'] }}</td>
-          <td>{{ tx['name'] }}</td>
-          <td><span class="badge">{{ tx['category'] }}</span></td>
-          <td class="col-amount{% if tx['amount'] < 0 %} amount-refund{% endif %}">{% if tx['amount'] < 0 %}-${{ "%.2f"|format(-tx['amount']) }}{% else %}${{ "%.2f"|format(tx['amount']) }}{% endif %}</td>
-          <td class="col-notes">{{ tx['notes'] or '' }}</td>
-          <td class="col-actions">
-            <a href="{{ url_for('main.edit', tx_id=tx['id']) }}" class="btn-link">Edit</a>
-            <form method="POST" action="{{ url_for('main.delete', tx_id=tx['id']) }}" style="display:inline" onsubmit="return confirm('Delete this transaction?')">
-              <button type="submit" class="btn-link btn-danger">Delete</button>
-            </form>
-          </td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  {% if selected_category %}
+    <div class="section-header">
+      <h2>{{ selected_category }}</h2>
+    </div>
+  {% endif %}
+  {{ tx_table(transactions, request.full_path.rstrip('?')) }}
 
   <div class="table-footer">
     <span>{{ transactions|length }} transaction{% if transactions|length != 1 %}s{% endif %}</span>
-    <span>Total: <strong{% if total < 0 %} class="amount-refund"{% endif %}>{% if total < 0 %}-${{ "%.2f"|format(-total) }}{% else %}${{ "%.2f"|format(total) }}{% endif %}</strong></span>
+    <span>Total: <strong{% if total < 0 %} class="amount-refund"{% endif %}>{{ money(total) }}</strong></span>
   </div>
 {% else %}
   <div class="empty-state">
@@ -78,4 +66,5 @@
     </p>
   </div>
 {% endif %}
+</section>
 {% endblock %}

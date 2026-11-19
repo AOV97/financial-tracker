@@ -1,0 +1,64 @@
+{% macro money(value) -%}
+  {%- if value < 0 -%}-${{ "%.2f"|format(-value) }}{%- else -%}${{ "%.2f"|format(value) }}{%- endif -%}
+{%- endmacro %}
+
+{#
+  Clickable summary cards.
+  endpoint:  route to link to (e.g. 'main.index' or 'main.history')
+  params:    extra query params to preserve (e.g. {'month': '2026-11'})
+  Clicking a category card filters the list below; clicking it again (or Total) clears the filter.
+#}
+{% macro summary_cards(summary, total, selected_category, endpoint, params={}, total_label='Total Spent') %}
+<div class="summary-cards">
+  <a class="card card-total card-link{% if not selected_category %} card-active{% endif %}"
+     href="{{ url_for(endpoint, **params) }}#items">
+    <div class="card-label">{{ total_label }}</div>
+    <div class="card-value{% if total < 0 %} amount-refund{% endif %}">{{ money(total) }}</div>
+  </a>
+  {% for cat in CATEGORIES %}
+    {% if summary.get(cat) %}
+      {% set is_active = (cat == selected_category) %}
+      <a class="card card-link{% if is_active %} card-active{% endif %}"
+         href="{% if is_active %}{{ url_for(endpoint, **params) }}{% else %}{{ url_for(endpoint, category=cat, **params) }}{% endif %}#items"
+         title="{% if is_active %}Show all{% else %}Show {{ cat }} items{% endif %}">
+        <div class="card-label">{{ cat }}</div>
+        <div class="card-value{% if summary[cat] < 0 %} amount-refund{% endif %}">{{ money(summary[cat]) }}</div>
+      </a>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{# return_to: URL (with filters) to come back to after edit/delete #}
+{% macro tx_table(rows, return_to) %}
+<table class="tx-table">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Establishment</th>
+      <th>Category</th>
+      <th class="col-amount">Amount</th>
+      <th>Notes</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for tx in rows %}
+      <tr>
+        <td class="col-date">{{ tx['date'] }}</td>
+        <td class="col-name">{{ tx['name'] }}</td>
+        <td class="col-category"><span class="badge">{{ tx['category'] }}</span></td>
+        <td class="col-amount{% if tx['amount'] < 0 %} amount-refund{% endif %}">{{ money(tx['amount']) }}</td>
+        <td class="col-notes">{{ tx['notes'] or '' }}</td>
+        <td class="col-actions">
+          <a href="{{ url_for('main.edit', tx_id=tx['id'], next=return_to) }}" class="btn-link">Edit</a>
+          <form method="POST" action="{{ url_for('main.delete', tx_id=tx['id']) }}" style="display:inline" onsubmit="return confirm('Delete this transaction?')">
+            <input type="hidden" name="next" value="{{ return_to }}">
+            <button type="submit" class="btn-link btn-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}

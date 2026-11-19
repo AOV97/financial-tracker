@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import money, summary_cards, tx_table %}
 {% block title %}Dashboard — Financial Tracker{% endblock %}
 
 {% block content %}
@@ -7,59 +8,28 @@
 </div>
 
 <section class="summary-section">
-  <div class="summary-cards">
-    <div class="card card-total">
-      <div class="card-label">Total Spent</div>
-      <div class="card-value{% if total < 0 %} amount-refund{% endif %}">{% if total < 0 %}-${{ "%.2f"|format(-total) }}{% else %}${{ "%.2f"|format(total) }}{% endif %}</div>
-    </div>
-    {% for cat in CATEGORIES %}
-      {% if summary.get(cat) %}
-        <div class="card">
-          <div class="card-label">{{ cat }}</div>
-          <div class="card-value{% if summary[cat] < 0 %} amount-refund{% endif %}">{% if summary[cat] < 0 %}-${{ "%.2f"|format(-summary[cat]) }}{% else %}${{ "%.2f"|format(summary[cat]) }}{% endif %}</div>
-        </div>
-      {% endif %}
-    {% endfor %}
-  </div>
+  {{ summary_cards(summary, total, selected_category, 'main.index') }}
 </section>
 
-<section class="recent-section">
+<section class="recent-section" id="items">
   <div class="section-header">
-    <h2>Recent Transactions</h2>
+    {% if selected_category %}
+      <h2>{{ selected_category }} — {{ month_label }}</h2>
+      <a href="{{ url_for('main.index') }}#items" class="btn-secondary">Show recent</a>
+    {% else %}
+      <h2>Recent Transactions</h2>
+    {% endif %}
   </div>
 
-  {% if recent %}
-    <table class="tx-table">
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>Establishment</th>
-          <th>Category</th>
-          <th class="col-amount">Amount</th>
-          <th>Notes</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for tx in recent %}
-          <tr>
-            <td class="col-date">{{ tx['date'] }}</td>
-            <td>{{ tx['name'] }}</td>
-            <td><span class="badge">{{ tx['category'] }}</span></td>
-            <td class="col-amount{% if tx['amount'] < 0 %} amount-refund{% endif %}">{% if tx['amount'] < 0 %}-${{ "%.2f"|format(-tx['amount']) }}{% else %}${{ "%.2f"|format(tx['amount']) }}{% endif %}</td>
-            <td class="col-notes">{{ tx['notes'] or '' }}</td>
-            <td class="col-actions">
-              <a href="{{ url_for('main.edit', tx_id=tx['id']) }}" class="btn-link">Edit</a>
-              <form method="POST" action="{{ url_for('main.delete', tx_id=tx['id']) }}" style="display:inline" onsubmit="return confirm('Delete this transaction?')">
-                <button type="submit" class="btn-link btn-danger">Delete</button>
-              </form>
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+  {% if items %}
+    {{ tx_table(items, request.full_path.rstrip('?')) }}
     <div class="table-footer">
-      <a href="{{ url_for('main.history') }}">View full history</a>
+      {% if selected_category %}
+        <span>{{ items|length }} transaction{% if items|length != 1 %}s{% endif %}</span>
+        <span>Total: <strong{% if items_total < 0 %} class="amount-refund"{% endif %}>{{ money(items_total) }}</strong></span>
+      {% else %}
+        <a href="{{ url_for('main.history') }}">View full history</a>
+      {% endif %}
     </div>
   {% else %}
     <div class="empty-state">

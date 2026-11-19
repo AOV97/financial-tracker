@@ -113,7 +113,26 @@ Run manually to test:
 python sync_to_sheets.py
 ```
 
-Only new transactions since the last run are appended — no duplicates.
+The app is the source of truth: each run rebuilds every month tab whose transactions changed since the
+last sync — new, **edited**, **deleted**, or moved to a different month. Unchanged months aren't touched.
+A month whose transactions were all deleted keeps its tab, with the rows cleared. Tabs that aren't
+month names (e.g. `Notes`) are never modified.
+
+> Don't hand-edit columns A–E of a month tab — the next sync of that month will overwrite them.
+
+What was last synced is tracked in `data/sync_state.json`. To force a rebuild of every month from the database:
+```bash
+python sync_to_sheets.py --full
+```
+
+Each month tab also gets a summary block in columns **G:H** — **Total Spent** plus a total for every
+category. These are live `SUM`/`SUMIF` formulas, so they stay correct as rows are added or edited in the sheet.
+
+To add or refresh the summary on every existing month tab (e.g. tabs created before this feature, or after adding
+a new category), run:
+```bash
+python sync_to_sheets.py --refresh-summaries
+```
 
 ### Automate weekly (every Sunday at 9am)
 

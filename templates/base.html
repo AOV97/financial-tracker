@@ -13,7 +13,7 @@
       <div class="nav-links">
         <a href="{{ url_for('main.index') }}" {% if request.endpoint == 'main.index' %}class="active"{% endif %}>Dashboard</a>
         <a href="{{ url_for('main.history') }}" {% if request.endpoint == 'main.history' %}class="active"{% endif %}>History</a>
-        <a href="{{ url_for('main.add') }}" class="btn-primary">+ Add Transaction</a>
+        <a href="{{ url_for('main.add') }}" class="btn-primary">+ Add<span class="hide-sm"> Transaction</span></a>
       </div>
     </nav>
   </header>

@@ -88,19 +88,15 @@ def get_transactions(month=None, category=None):
     return get_db().execute(query, params).fetchall()
 
 
-def get_monthly_summary(month):
-    """Return per-category totals for a given month (YYYY-MM)."""
-    rows = get_db().execute(
-        """
-        SELECT category, SUM(amount) as total
-        FROM transactions
-        WHERE strftime('%Y-%m', date) = ?
-        GROUP BY category
-        ORDER BY total DESC
-        """,
-        (month,)
-    ).fetchall()
-    return rows
+def get_monthly_summary(month=None):
+    """Return per-category totals for a given month (YYYY-MM), or all time if month is None."""
+    query = "SELECT category, SUM(amount) as total FROM transactions"
+    params = []
+    if month:
+        query += " WHERE strftime('%Y-%m', date) = ?"
+        params.append(month)
+    query += " GROUP BY category ORDER BY total DESC"
+    return get_db().execute(query, params).fetchall()
 
 
 def get_available_months():
